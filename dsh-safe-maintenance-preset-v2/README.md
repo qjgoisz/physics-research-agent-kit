@@ -33,7 +33,9 @@ npm run check
 
 ## 更新、卸载和回滚
 
-修改 persona 后重新运行 `npm run install`（会重新生成）。DSH 升级后也应重新生成并安装：bundle 不是跨版本兼容保证。生成包声明生成时的精确 DSH 版本；不兼容时不要绕过检查，应重新生成。标准预设结构变化导致生成失败时，先修订生成器。
+生成包的 `engines.dsh` 和 peer 均声明 `>=0.2.0-rc.2 <0.3.0-0`，允许 0.2 系列及其后续预发布版本，排除未经验证的 0.3。该范围不保证未来 API 兼容；DSH 升级后仍应重新生成并检查。旧版 standard 中未注册的 `{{cwd}}` 会使生成器停止；工作目录应由 working-directory 服务提供。标准预设结构变化导致生成失败时，先修订生成器。
+
+修改 persona 或升级 DSH 后，完全退出桌面版，运行 `npm run generate` 并检查生成物。已有安装请先 `npm run uninstall` 再 `npm run install`（会重新生成），最后 `npm run check`；不要对已安装包直接 add，也不要修改 `minimumReleaseAge` 绕过冷却期。重启并新建会话验证。
 
 卸载：
 

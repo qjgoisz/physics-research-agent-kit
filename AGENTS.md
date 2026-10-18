@@ -1,3 +1,24 @@
+# Repository maintenance conventions
+
+## 每次提交同步更新 AGENTS.md
+
+- 本仓库每次创建 Git 提交前，都必须根据本次变更更新根目录 `AGENTS.md`，并将更新纳入同一次提交；包括仅修改文档、测试或配置的提交。
+- 更新应反映本次变更带来的维护约定、实现边界、验证方式或当前注意事项；若没有新增长期规则，就更新下方简短的“最近维护记录”，说明本次变更及实际验证结果，不添加无意义占位内容。
+- 提交前检查暂存差异，确认包含 `AGENTS.md`，且其描述与本次实际变更一致。该要求不构成自动提交或推送的授权；仍按用户请求执行。
+- 保留原有迁移要求与科研/系统维护边界；不要把此文件扩展成完整历史日志，详细历史以 Git 和专项文档为准。
+
+## 当前 DSH bundle 维护边界
+
+- 两套 DSH 预设以本地 bundle 插件安装，由 DSH 插件管理器维护依赖和启用列表；正常安装/卸载不得退回直接写用户 profile 的 `cordis.patch.yml`。
+- 旧版补丁只通过显式运行 `scripts/migrate-legacy.mjs` 备份并清理本预设完整标记区块；异常标记必须停止。
+- 桌面 CLI 使用显式 runtime/support 路径，调用前验证内置包管理器文件存在；不得为修复路径而修改已安装的 DSH 文件。
+- 生成清单的 DSH engine 与 peer 使用同一兼容范围 `>=0.2.0-rc.2 <0.3.0-0`，不得重新绑定生成时的精确版本。继承 standard 前须拒绝未注册的 `{{cwd}}`；工作目录使用 working-directory 服务。
+- 相关回归测试为 `node --test tests/dsh-bundles.test.mjs`。隔离测试通过不等于真实 profile 安装和桌面会话验证成功；DSH 升级后应重新生成并检查兼容性。
+
+## 最近维护记录
+
+- 2026-10-18：补记每次提交同步更新本文件的约定；修正两套 DSH 生成器的版本范围，拒绝继承 `{{cwd}}`，从 0.2.1-rc.2 重建并同步本地 bundle（已备份）。8 项回归通过；当前安装的 support 路径须显式设置为 `resources/runtime/primary-runtime/dependencies`。两套 profile 静态检查及 19 个 bundle 健康检查通过；尚未重启桌面或验证真实消息。详见 `docs/dsh-bundle-validation.md`。
+
 # DSH Research Preset Migration
 
 This workspace is for migrating the theoretical-physics research preset family from DSH into maintainable Codex skills and non-installed templates.

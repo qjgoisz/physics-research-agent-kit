@@ -35,7 +35,9 @@ for (const preset of presets) {
 }
 
 // 从当前桌面安装包的 standard 预设继承插件组合，避免复制旧版本工具行。
-const lines = read(STANDARD).split('\n')
+const standard = read(STANDARD)
+if (/\{\{\s*cwd\s*\}\}/.test(standard)) fail('standard 预设含未注册变量 {{cwd}}；请使用已移除该 suffix 的 DSH 标准预设。')
+const lines = standard.split('\n')
 const pluginKey = lines.findIndex((line) => line === '        plugins:')
 if (pluginKey < 0) fail(`${STANDARD} 中找不到 plugins 列表`)
 let rowsEnd = pluginKey + 1
@@ -89,10 +91,12 @@ const bundle = join(ROOT, 'dist', 'bundle')
 mkdirSync(bundle, { recursive: true })
 writeFileSync(join(bundle, 'cordis.patch.yml'), `${out.join('\n')}\n`)
 const version = JSON.parse(read(join(DSH_ROOT, 'node_modules/@deepseek-ai/dsh/package.json'))).version
+// 兼容 0.2 系列（含预发布版本）；0.3 需要重新验证。
+const range = '>=0.2.0-rc.2 <0.3.0-0'
 writeFileSync(join(bundle, 'package.json'), JSON.stringify({
   name: '@local/dsh-research-preset-v2', version: '1.0.0', private: true,
   description: 'Locally generated DSH preset bundle',
-  peerDependencies: { '@deepseek-ai/dsh': version },
-  dsh: { engines: { dsh: version }, bundle: { patch: './cordis.patch.yml' } },
+  peerDependencies: { '@deepseek-ai/dsh': range },
+  dsh: { engines: { dsh: range }, bundle: { patch: './cordis.patch.yml' } },
 }, null, 2) + '\n')
 console.log(`已生成 dist/bundle；继承 ${STANDARD}，适配 DSH ${version}。`)
