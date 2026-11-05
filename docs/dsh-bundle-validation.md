@@ -29,3 +29,9 @@ DSH_SUPPORT_DIR=/usr/lib/deepseek-harness/resources/runtime/primary-runtime/depe
 两套 `npm run check` 通过；只读运行 `/home/debian/Documents/deepseek-harness/default-workspace/check-plugins.mjs`，desktop 的 19 个 bundle 均兼容、无半安装残留。
 
 尚未执行桌面重启及真实消息请求。最终验收仍需重启 DSH、新建会话、选择「科研 · 调研模式」并发送消息，确认正常回复。上述静态检查不能证明提示词实际组装或模型调用成功。
+
+## 2026-11-05：DSH 0.2.2-rc.1 兼容修复
+
+从当前 standard 重建两套 bundle，移除已不再导出的 `dsh-tool-subagent-control/list-agents` 独立条目；保留负责注册该工具的主模块及全部五个预设 ID。生成器也会排除旧 standard 中已知形状的独立条目，遇到无法识别的旧条目结构则停止。
+
+使用上述 support 路径运行回归，8 项通过。正式 desktop profile 中两套 bundle 均已登记启用、与仓库产物一致：科研已一致，安全维护在备份后更新。未改动会话历史、profile 补丁或依赖登记。用户报告 GUI 验收通过，随后将本次部署备份及隔离测试临时目录移入回收站。

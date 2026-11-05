@@ -28,7 +28,14 @@ for (const required of ['Evidence before action', "User's maintenance boundaries
 
 const standard = read(STANDARD)
 if (/\{\{\s*cwd\s*\}\}/.test(standard)) fail('standard 预设含未注册变量 {{cwd}}；请使用已移除该 suffix 的 DSH 标准预设。')
-const lines = standard.split('\n')
+// DSH 0.2.2-rc.1 registers list_agents in the main module. Strip the
+// obsolete standalone row even when regenerating from an older standard.
+const inherited = standard.replace(
+  /^( +)- id: tool-subagent-list-agents[ \t]*\r?\n\1  name: ['"]?@deepseek-ai\/dsh-tool-subagent-control\/list-agents['"]?[ \t]*\r?\n(?=\1- |\S|$)/gm,
+  '',
+)
+if (inherited.includes('@deepseek-ai/dsh-tool-subagent-control/list-agents')) fail('standard 中的旧 list-agents 条目结构已变化，请检查后再生成。')
+const lines = inherited.split(/\r?\n/)
 const pluginKey = lines.findIndex((line) => line === '        plugins:')
 if (pluginKey < 0) fail(`${STANDARD} 中找不到 plugins 列表`)
 let rowsEnd = pluginKey + 1

@@ -14,10 +14,11 @@
 - 桌面 CLI 使用显式 runtime/support 路径，调用前验证内置包管理器文件存在；不得为修复路径而修改已安装的 DSH 文件。
 - 生成清单的 DSH engine 与 peer 使用同一兼容范围 `>=0.2.0-rc.2 <0.3.0-0`，不得重新绑定生成时的精确版本。继承 standard 前须拒绝未注册的 `{{cwd}}`；工作目录使用 working-directory 服务。
 - 相关回归测试为 `node --test tests/dsh-bundles.test.mjs`。隔离测试通过不等于真实 profile 安装和桌面会话验证成功；DSH 升级后应重新生成并检查兼容性。
+- 保留既有 preset ID 及子代理控制主模块；不得继承已移除的 `dsh-tool-subagent-control/list-agents` 独立入口。
 
 ## 最近维护记录
 
-- 2026-10-18：补记每次提交同步更新本文件的约定；修正两套 DSH 生成器的版本范围，拒绝继承 `{{cwd}}`，从 0.2.1-rc.2 重建并同步本地 bundle（已备份）。8 项回归通过；当前安装的 support 路径须显式设置为 `resources/runtime/primary-runtime/dependencies`。两套 profile 静态检查及 19 个 bundle 健康检查通过；尚未重启桌面或验证真实消息。详见 `docs/dsh-bundle-validation.md`。
+- 2026-11-05：从 DSH 0.2.2-rc.1 重建两套 bundle，阻止重新引入旧的 list-agents 子入口，保留五个预设 ID。8 项回归通过，正式配置的两套 bundle 均已核对，用户报告 GUI 验收通过。已将本次部署备份和隔离测试临时目录移入回收站；未修改会话历史。详见 `docs/dsh-bundle-validation.md`。
 
 # DSH Research Preset Migration
 

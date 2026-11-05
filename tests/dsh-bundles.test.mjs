@@ -20,10 +20,13 @@ for (const id of ['dsh-research-preset-v2', 'dsh-safe-maintenance-preset-v2']) {
       : ['safe-maintenance']
     assert.deepEqual(presets.map(row => row.config.id), ids)
     for (const preset of presets) {
+      const subagents = preset.config.plugins.flatMap(row => Array.isArray(row.config) ? row.config : [])
+      assert.equal(subagents.filter(row => row.name === '@deepseek-ai/dsh-tool-subagent-control').length, 1)
       const personas = preset.config.plugins.filter(row => row.id === 'persona')
       assert.equal(personas.length, 1)
       assert.ok(personas[0].config.prefix.length > 100)
     }
+    assert.doesNotMatch(patch, /dsh-tool-subagent-control\/list-agents|tool-subagent-list-agents/)
     const pkg = JSON.parse(readFileSync(resolve(id, 'dist/bundle/package.json')))
     const range = pkg.dsh.engines.dsh
     assert.equal(pkg.peerDependencies['@deepseek-ai/dsh'], range)
