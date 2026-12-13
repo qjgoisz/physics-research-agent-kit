@@ -11,14 +11,14 @@
 
 - 两套 DSH 预设以本地 bundle 插件安装，由 DSH 插件管理器维护依赖和启用列表；正常安装/卸载不得退回直接写用户 profile 的 `cordis.patch.yml`。
 - 旧版补丁只通过显式运行 `scripts/migrate-legacy.mjs` 备份并清理本预设完整标记区块；异常标记必须停止。
-- 桌面 CLI 使用显式 runtime/support 路径，调用前验证内置包管理器文件存在；不得为修复路径而修改已安装的 DSH 文件。
-- 生成清单的 DSH engine 与 peer 使用同一兼容范围 `>=0.2.0-rc.2 <0.3.0-0`，不得重新绑定生成时的精确版本。继承 standard 前须拒绝未注册的 `{{cwd}}`；工作目录使用 working-directory 服务。
+- 独立 CLI 从 PATH 中的 DSH 或显式 `DSH_DIR` 定位运行时，默认 profile 为 `web`。旧桌面版保留显式 runtime/support 路径及 `desktop` 默认值。已登记启用且链接到脚本管理目录的 bundle 可原地刷新，依赖和启用列表仍归 DSH 插件管理器维护。
+- 生成清单的 DSH engine 与 peer 使用同一兼容范围。0.2 生成物为 `>=0.2.0-rc.2 <0.3.0-0`，0.3 生成物为 `>=0.3.0-rc.1 <0.4.0-0`；不得绑定到生成时的精确版本。继承 standard 前须拒绝未注册的 `{{cwd}}`；工作目录使用 working-directory 服务。
 - 相关回归测试为 `node --test tests/dsh-bundles.test.mjs`。隔离测试通过不等于真实 profile 安装和桌面会话验证成功；DSH 升级后应重新生成并检查兼容性。
 - 保留既有 preset ID 及子代理控制主模块；不得继承已移除的 `dsh-tool-subagent-control/list-agents` 独立入口。
 
 ## 最近维护记录
 
-- 2026-11-05：从 DSH 0.2.2-rc.1 重建两套 bundle，阻止重新引入旧的 list-agents 子入口，保留五个预设 ID。8 项回归通过，正式配置的两套 bundle 均已核对，用户报告 GUI 验收通过。已将本次部署备份和隔离测试临时目录移入回收站；未修改会话历史。详见 `docs/dsh-bundle-validation.md`。
+- 2026-12-13：适配 Arch 的 DSH 0.3.0-rc.1，并原地更新正式 Web profile 链接的两套 bundle。10 项回归通过，两套正式安装均通过静态检查。使用正式配置和已安装依赖的隔离 Web 后端验证了五个预设的新建会话绑定。登记、锁文件、补丁和既有会话历史均通过更新前后的指纹比对。详见 `docs/dsh-bundle-validation.md`。
 
 # DSH Research Preset Migration
 
@@ -28,14 +28,14 @@ This workspace is for migrating the theoretical-physics research preset family f
 
 Read the source preset before implementing the migration:
 
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/README.md`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona/base.md`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona/phases/explore.md`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona/phases/numerics.md`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona/phases/writing.md`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona/capabilities/`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona/sections/`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-research/persona-audit.txt`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/README.md`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona/base.md`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona/phases/explore.md`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona/phases/numerics.md`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona/phases/writing.md`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona/capabilities/`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona/sections/`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-research/persona-audit.txt`
 
 Treat the Chinese requirements in `persona-audit.txt` as the authoritative statement of the user's original intent when they differ from the English DSH persona. Do not modify the source preset during this migration.
 
@@ -142,10 +142,10 @@ This workspace is also intended to migrate the DSH safe-maintenance preset into 
 
 Inspect these files before implementing this migration:
 
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-safe-maintenance/README.md`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-safe-maintenance/preset.yml`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-safe-maintenance/agent.cordis.yml`
-- `/home/debian/Documents/Sourcefiles/dsh-test/dsh-preset-safe-maintenance/regenerate.mjs`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-safe-maintenance/README.md`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-safe-maintenance/preset.yml`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-safe-maintenance/agent.cordis.yml`
+- `~/Documents/Codex/2026-09-30/referenced-chatgpt-conversation-this-is-an/work/preset-inspection/dsh-preset-safe-maintenance/regenerate.mjs`
 
 The Chinese requirements preserved in the audit trail near the start of `agent.cordis.yml` are the authoritative statement of the user's original intent when they differ from the English persona. Do not modify the DSH source preset during the Codex migration.
 

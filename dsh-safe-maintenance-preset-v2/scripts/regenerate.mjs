@@ -2,19 +2,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { bundleCompatibility, resolveDshRuntime } from './desktop-cli.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const DSH_ROOT_CANDIDATES = [
-  process.env.DSH_DIR,
-  '/usr/lib/deepseek-harness/resources/app/dsh',
-  '/home/debian/.npm-global/lib/node_modules/@deepseek-ai/dsh',
-].filter(Boolean)
-const DSH_ROOT = DSH_ROOT_CANDIDATES.find((path) => existsSync(join(path, 'node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml')))
-const STANDARD = DSH_ROOT && join(DSH_ROOT, 'node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml')
+const runtime = resolveDshRuntime()
+const STANDARD = join(runtime.root, 'node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml')
 const fail = (message) => { console.error(`ERROR: ${message}`); process.exit(1) }
 const read = (path) => readFileSync(path, 'utf8')
 
-if (!STANDARD) fail(`找不到当前 DSH 的 standard.patch.yml；请设置 DSH_DIR。已检查:\n  ${DSH_ROOT_CANDIDATES.join('\n  ')}`)
+if (!existsSync(STANDARD)) fail(`找不到 standard.patch.yml：${STANDARD}；请检查 DSH_DIR。`)
 
 const preset = JSON.parse(read(join(ROOT, 'preset.json')))
 if (!/^[a-z0-9][a-z0-9-]*$/.test(preset.id)) fail(`非法预设 id: ${preset.id}`)
@@ -51,13 +47,13 @@ const packageNames = [...new Set(rows
   .filter(Boolean))]
 const missing = packageNames.filter((name) => {
   const [scope, rest] = name.split('/')
-  return !existsSync(join(DSH_ROOT, 'node_modules', scope, rest.split('/')[0]))
+  return !existsSync(join(runtime.root, 'node_modules', scope, rest.split('/')[0]))
 })
 if (missing.length) fail(`当前 standard 引用但安装目录中缺失的包:\n  ${missing.join('\n  ')}`)
 
 const out = [
   '# BEGIN dsh-safe-maintenance-preset-v2 — generated; do not edit inside this block',
-  '# Generated from the current desktop preset-standard. Only the persona prefix is replaced.',
+  '# Generated from the current DSH Web preset-standard. Only the persona prefix is replaced.',
   '- insert:',
   `    - id: preset-${preset.id}`,
   "      name: '@deepseek-ai/dsh-agent-preset'",
@@ -71,16 +67,14 @@ const out = [
   '# END dsh-safe-maintenance-preset-v2',
 ]
 
+const range = bundleCompatibility(runtime)
 const bundle = join(ROOT, 'dist', 'bundle')
 mkdirSync(bundle, { recursive: true })
 writeFileSync(join(bundle, 'cordis.patch.yml'), `${out.join('\n')}\n`)
-const version = JSON.parse(read(join(DSH_ROOT, 'node_modules/@deepseek-ai/dsh/package.json'))).version
-// 兼容 0.2 系列（含预发布版本）；0.3 需要重新验证。
-const range = '>=0.2.0-rc.2 <0.3.0-0'
 writeFileSync(join(bundle, 'package.json'), JSON.stringify({
   name: '@local/dsh-safe-maintenance-preset-v2', version: '1.0.0', private: true,
   description: 'Locally generated DSH preset bundle',
   peerDependencies: { '@deepseek-ai/dsh': range },
   dsh: { engines: { dsh: range }, bundle: { patch: './cordis.patch.yml' } },
 }, null, 2) + '\n')
-console.log(`已生成 dist/bundle；继承 ${STANDARD}，适配 DSH ${version}。`)
+console.log(`已生成 dist/bundle；继承 ${STANDARD}，适配 DSH ${runtime.version}。`)

@@ -4,11 +4,11 @@
   "private": true,
   "description": "Locally generated DSH preset bundle",
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "@deepseek-ai/dsh": ">=0.3.0-rc.1 <0.4.0-0"
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+      "dsh": ">=0.3.0-rc.1 <0.4.0-0"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"

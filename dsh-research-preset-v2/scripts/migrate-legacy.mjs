@@ -3,9 +3,10 @@ import { existsSync, readFileSync, copyFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
+import { dshProfile } from './desktop-cli.mjs'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const id = JSON.parse(readFileSync(join(root, 'package.json'))).name
-const profile = process.env.DSH_PROFILE || 'desktop'
+const profile = dshProfile()
 if (!/^[a-zA-Z0-9_-]+$/.test(profile)) throw new Error('非法 profile')
 const target = join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'profiles', profile, 'cordis.patch.yml')
 if (!existsSync(target)) { console.log('无需迁移。'); process.exit(0) }
