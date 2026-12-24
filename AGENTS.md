@@ -18,6 +18,7 @@
 
 ## 最近维护记录
 
+- 2026-12-24：《使用指南》和《迁移说明》改用 `python3`，按 `CODEX_HOME` 或默认的 `$HOME/.codex` 定位验证器。按文档命令验证，四个技能均通过。
 - 2026-12-24：适配 Arch 的 DSH 0.4.0-alpha.1，并原地更新正式 Web profile 链接的两套 bundle。10 项回归通过，两套正式安装均通过静态检查。使用正式配置和已安装依赖的隔离 Web 后端验证了五个预设的新建会话绑定。登记、锁文件、补丁和既有会话历史均通过更新前后的指纹比对。详见 `docs/dsh-bundle-validation.md`。
 
 # DSH Research Preset Migration
