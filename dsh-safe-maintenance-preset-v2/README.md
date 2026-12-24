@@ -33,7 +33,7 @@ npm run check
 
 ## 更新、卸载和回滚
 
-当前仓库附带 DSH `0.3.0-rc.1` 生成物，`engines.dsh` 与 peer 均为 `>=0.3.0-rc.1 <0.4.0-0`。从 0.2 运行时生成时，两者均为 `>=0.2.0-rc.2 <0.3.0-0`。升级 DSH 后应重新生成并检查工具组合。生成器遇到未注册的 `{{cwd}}` 会停止，工作目录由 working-directory 服务提供。
+当前仓库附带 DSH `0.4.0-alpha.1` 生成物，`engines.dsh` 与 peer 均为 `>=0.4.0-alpha.1 <0.5.0-0`。从 0.3 生成时使用 `>=0.3.0-rc.1 <0.4.0-0`。从 0.2 运行时生成时，两者均为 `>=0.2.0-rc.2 <0.3.0-0`。升级 DSH 后应重新生成并检查工具组合。生成器遇到未注册的 `{{cwd}}` 会停止，工作目录由 working-directory 服务提供。
 
 修改 persona 或升级 DSH 后，退出 DSH，运行 `npm run generate` 并检查生成物，再执行 `npm run install` 和 `npm run check`。当目标 profile 已启用插件且仍链接到本安装器管理的目录时，安装命令就地更新这两个 bundle 文件，保留原登记和锁文件。从 GUI 安装至其他本地路径的副本，可在原来源目录更新或通过插件管理器重新安装。重启后新建会话确认预设可用。
 
@@ -56,4 +56,4 @@ npm run uninstall
 
 ## 当前验证与接续
 
-DSH `0.3.0-rc.1` 的隔离 Web profile 已通过安装、启用、配置合成与卸载测试。Web 后端启动后，五个 ID 均通过新建会话绑定验证。验证详情见 [验证记录](../docs/dsh-bundle-validation.md)。
+DSH `0.4.0-alpha.1` 的隔离 Web profile 已通过安装、启用、配置合成与卸载测试。Web 后端启动后，五个 ID 均通过新建会话绑定验证。验证详情见 [验证记录](../docs/dsh-bundle-validation.md)。

@@ -25,7 +25,7 @@ for (const id of bundleIds) {
       : ['safe-maintenance']
     assert.deepEqual(presets.map(row => row.config.id), ids)
     for (const preset of presets) {
-      const subagents = preset.config.plugins.flatMap(row => Array.isArray(row.config) ? row.config : [])
+      const subagents = preset.config.plugins.flatMap(row => Array.isArray(row.config) ? row.config : [row])
       assert.equal(subagents.filter(row => row.name === '@deepseek-ai/dsh-tool-subagent-control').length, 1)
       const personas = preset.config.plugins.filter(row => row.id === 'persona')
       assert.equal(personas.length, 1)
@@ -35,7 +35,7 @@ for (const id of bundleIds) {
     const pkg = JSON.parse(readFileSync(resolve(id, 'dist/bundle/package.json')))
     const range = pkg.dsh.engines.dsh
     assert.equal(pkg.peerDependencies['@deepseek-ai/dsh'], range)
-    const supportedRanges = ['0.2.0-rc.2', '0.3.0-rc.1']
+    const supportedRanges = ['0.2.0-rc.2', '0.3.0-rc.1', '0.4.0-alpha.1']
       .map(version => bundleCompatibility({ ...runtime, version }))
     assert.ok(supportedRanges.includes(range), range)
   })
@@ -122,7 +122,7 @@ for (const id of bundleIds) {
   })
 }
 
-test('the 0.2 and 0.3 compatibility ranges do not cross series', () => {
+test('the 0.2, 0.3 and 0.4 compatibility ranges do not cross series', () => {
   const legacy = bundleCompatibility({ ...runtime, version: '0.2.2-rc.1' })
   for (const version of ['0.2.0-rc.2', '0.2.0', '0.2.1-rc.2', '0.2.2-rc.1']) {
     assert.ok(satisfies(version, legacy, { includePrerelease: true }), version)
@@ -137,11 +137,13 @@ test('the 0.2 and 0.3 compatibility ranges do not cross series', () => {
   for (const version of ['0.2.2-rc.1', '0.3.0-alpha.1', '0.4.0-rc.1', '0.4.0', '1.0.0']) {
     assert.ok(!satisfies(version, current, { includePrerelease: true }), version)
   }
-  assert.throws(() => bundleCompatibility({ ...runtime, version: '0.4.0' }), /未验证的 DSH 版本/)
+  const next = bundleCompatibility({ ...runtime, version: '0.4.0-alpha.1' })
+  assert.equal(next, '>=0.4.0-alpha.1 <0.5.0-0')
+  assert.throws(() => bundleCompatibility({ ...runtime, version: '0.5.0' }), /未验证的 DSH 版本/)
 })
 
-test('standalone 0.3 installs, refreshes and removes both bundles in an isolated Web profile', {
-  skip: runtime.desktop || !satisfies(runtime.version, '>=0.3.0-rc.1 <0.4.0-0', { includePrerelease: true }),
+test('standalone 0.3/0.4 installs, refreshes and removes both bundles in an isolated Web profile', {
+  skip: runtime.desktop || !satisfies(runtime.version, '>=0.3.0-rc.1 <0.5.0-0', { includePrerelease: true }),
 }, () => {
   const home = mkdtempSync(resolve('tests/.dsh-test-'))
   const env = {

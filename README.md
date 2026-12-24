@@ -168,7 +168,7 @@ npm run check
 node --test tests/dsh-bundles.test.mjs
 ```
 
-测试从选定的 DSH 运行时加载 `semver` 和 `js-yaml`。Arch 上的 DSH `0.3.0-rc.1` 已通过 10 项回归，并在隔离 Web profile 中验证五个预设均可用于新建会话。详见 [DSH 验证记录](docs/dsh-bundle-validation.md)。
+测试从选定的 DSH 运行时加载 `semver` 和 `js-yaml`。Arch 上的 DSH `0.4.0-alpha.1` 已通过 10 项回归，并在隔离 Web profile 中验证五个预设均可用于新建会话。详见 [DSH 验证记录](docs/dsh-bundle-validation.md)。
 
 ## 贡献
 

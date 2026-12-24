@@ -50,7 +50,7 @@ export function dshProfile(env = process.env) {
 
 export function bundleCompatibility(runtime) {
   const { satisfies } = createRequire(runtime.manifest)('semver')
-  const ranges = ['>=0.2.0-rc.2 <0.3.0-0', '>=0.3.0-rc.1 <0.4.0-0']
+  const ranges = ['>=0.2.0-rc.2 <0.3.0-0', '>=0.3.0-rc.1 <0.4.0-0', '>=0.4.0-alpha.1 <0.5.0-0']
   const range = ranges.find(range => satisfies(runtime.version, range, { includePrerelease: true }))
   if (!range) throw new Error('未验证的 DSH 版本：' + runtime.version + '；请检查兼容范围后再生成。')
   return range
